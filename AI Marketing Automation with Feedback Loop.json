@@ -1,0 +1,427 @@
+{
+  "name": "AI Marketing Automation with Feedback Loop",
+  "nodes": [
+    {
+      "parameters": {},
+      "name": "Trigger",
+      "type": "n8n-nodes-base.cron",
+      "position": [
+        -1408,
+        160
+      ],
+      "id": "15bf025b-627e-405d-b0d9-0fbdbeec651b",
+      "typeVersion": 1
+    },
+    {
+      "parameters": {
+        "options": {}
+      },
+      "name": "Set Market Config",
+      "type": "n8n-nodes-base.set",
+      "position": [
+        -1200,
+        160
+      ],
+      "id": "2e4a3be2-b01e-4561-ab9d-e66d0b370996",
+      "typeVersion": 3.4
+    },
+    {
+      "parameters": {
+        "url": "https://api.marketdata.example.com/v1/insights",
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpHeaderAuth",
+        "options": {}
+      },
+      "name": "Data API - Market Data",
+      "type": "n8n-nodes-base.httpRequest",
+      "position": [
+        -1008,
+        160
+      ],
+      "id": "77634e91-5de9-41d4-8b5e-92cf7f3186db",
+      "typeVersion": 4.3
+    },
+    {
+      "parameters": {},
+      "name": "Data Validation",
+      "type": "n8n-nodes-base.code",
+      "position": [
+        -800,
+        160
+      ],
+      "id": "2dbabac9-d214-4b82-bd8d-f41c82e1bec0",
+      "typeVersion": 2
+    },
+    {
+      "parameters": {
+        "resource": "chat",
+        "options": {
+          "maxTokens": 3000,
+          "temperature": 0.3
+        },
+        "requestOptions": {}
+      },
+      "name": "AI Research Agent",
+      "type": "n8n-nodes-base.openAi",
+      "position": [
+        -608,
+        64
+      ],
+      "id": "ffc936f4-2d47-4b83-a496-5e8a8657f064",
+      "typeVersion": 1.1
+    },
+    {
+      "parameters": {
+        "resource": "chat",
+        "options": {
+          "maxTokens": 2500,
+          "temperature": 0.4
+        },
+        "requestOptions": {}
+      },
+      "name": "AI Strategy Agent",
+      "type": "n8n-nodes-base.openAi",
+      "position": [
+        -608,
+        256
+      ],
+      "id": "0290a43b-613a-4b5a-ab5e-2d376aa0493f",
+      "typeVersion": 1.1
+    },
+    {
+      "parameters": {
+        "resource": "chat",
+        "options": {
+          "maxTokens": 4000,
+          "temperature": 0.7
+        },
+        "requestOptions": {}
+      },
+      "name": "AI Campaign Agent",
+      "type": "n8n-nodes-base.openAi",
+      "position": [
+        -400,
+        160
+      ],
+      "id": "8697be21-7161-41f3-8756-886a39a64be2",
+      "typeVersion": 1.1
+    },
+    {
+      "parameters": {
+        "options": {}
+      },
+      "name": "Router to Output Channels",
+      "type": "n8n-nodes-base.splitInBatches",
+      "position": [
+        -208,
+        160
+      ],
+      "id": "b1ebc42e-ef1d-4887-8996-80f4b4521c54",
+      "typeVersion": 3
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "boolean": [
+            {
+              "value1": "={{ $json.campaign_goal }}",
+              "operation": "equals",
+              "value2": "lead_generation"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "name": "CRM Integration",
+      "type": "n8n-nodes-base.if",
+      "position": [
+        0,
+        0
+      ],
+      "id": "957aad7a-23a3-4970-89d7-65a0c01b0d91",
+      "typeVersion": 2.3
+    },
+    {
+      "parameters": {
+        "operation": "append",
+        "documentId": {
+          "__rl": true,
+          "value": "https://docs.google.com/spreadsheets/d/1OVt868LZuu_Rd49LLqYVl4J2_9kPBCLTTNGAvy76UAw/edit?gid=0#gid=0",
+          "mode": "url"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": "https://docs.google.com/spreadsheets/d/1OVt868LZuu_Rd49LLqYVl4J2_9kPBCLTTNGAvy76UAw/edit?gid=0#gid=0",
+          "mode": "url"
+        },
+        "columns": {
+          "mappingMode": "autoMapInputData",
+          "value": {},
+          "matchingColumns": [],
+          "schema": [],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": false
+        },
+        "options": {}
+      },
+      "name": "Google Sheets Log",
+      "type": "n8n-nodes-base.googleSheets",
+      "position": [
+        0,
+        160
+      ],
+      "id": "7251cf3e-a97b-4023-903c-ee34bb56c4e0",
+      "typeVersion": 4.7,
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "id": "fKUUSPZ9B731xJJ0",
+          "name": "Google Sheets account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "fromEmail": "campaigns@yourcompany.com",
+        "toEmail": "team@yourcompany.com",
+        "subject": "AI Campaign Generated: {{ $json.industry }} - {{ $json.region }}",
+        "html": "<h1>Campaign Generated</h1><p>Industry: {{ $json.industry }}</p><p>Region: {{ $json.region }}</p>",
+        "options": {}
+      },
+      "name": "Email Campaign",
+      "type": "n8n-nodes-base.emailSend",
+      "position": [
+        0,
+        304
+      ],
+      "id": "42a90506-7269-421f-8796-1a5bac029ae8",
+      "typeVersion": 2.1,
+      "webhookId": "826462e5-c8e9-4d73-b446-d25e101511fe"
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "https://api.powerbi.com/v1.0/myorg/datasets/YOUR_DATASET_ID/rows",
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpHeaderAuth",
+        "sendBody": true,
+        "bodyParameters": {
+          "parameters": [
+            {
+              "name": "rows",
+              "value": "=[{\"timestamp\": \"{{ new Date().toISOString() }}\", \"industry\": \"{{ $json.industry }}\", \"region\": \"{{ $json.region }}\", \"budget\": {{ $json.budget }}, \"status\": \"generated\"}]"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "name": "Power BI Dashboard",
+      "type": "n8n-nodes-base.httpRequest",
+      "position": [
+        208,
+        160
+      ],
+      "id": "4dafc949-bf57-418a-9546-72f04977f225",
+      "typeVersion": 4.3
+    },
+    {
+      "parameters": {},
+      "name": "Feedback Loop Trigger",
+      "type": "n8n-nodes-base.cron",
+      "position": [
+        400,
+        160
+      ],
+      "id": "3f2c0724-8cd5-4329-9cb7-b31951a7c834",
+      "typeVersion": 1
+    },
+    {
+      "parameters": {
+        "resource": "chat",
+        "options": {
+          "maxTokens": 1500,
+          "temperature": 0.2
+        },
+        "requestOptions": {}
+      },
+      "name": "Feedback Analysis",
+      "type": "n8n-nodes-base.openAi",
+      "position": [
+        608,
+        160
+      ],
+      "id": "17f4c4ad-4a27-4476-a29f-40896866be37",
+      "typeVersion": 1.1
+    },
+    {
+      "parameters": {
+        "options": {}
+      },
+      "name": "Update Configuration",
+      "type": "n8n-nodes-base.set",
+      "position": [
+        800,
+        160
+      ],
+      "id": "6ed0297c-9a4b-4e66-85de-43f4b61018e2",
+      "typeVersion": 3.4
+    },
+    {
+      "parameters": {
+        "path": "restart-campaign",
+        "responseMode": "responseNode",
+        "options": {}
+      },
+      "name": "Webhook to Restart",
+      "type": "n8n-nodes-base.webhook",
+      "position": [
+        1008,
+        160
+      ],
+      "id": "93719bce-7c25-4aeb-8694-8bbc3f3cbc36",
+      "typeVersion": 2.1,
+      "webhookId": "14c25422-b1a9-421e-bddc-afbaead6f0cc"
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "Trigger": {
+      "main": [
+        [
+          {
+            "node": "Set Market Config",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Set Market Config": {
+      "main": [
+        [
+          {
+            "node": "Data API - Market Data",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Data API - Market Data": {
+      "main": [
+        [
+          {
+            "node": "Data Validation",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Data Validation": {
+      "main": [
+        [
+          {
+            "node": "AI Research Agent",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "AI Research Agent": {
+      "main": [
+        [
+          {
+            "node": "AI Campaign Agent",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "AI Strategy Agent": {
+      "main": [
+        [
+          {
+            "node": "AI Campaign Agent",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "AI Campaign Agent": {
+      "main": [
+        [
+          {
+            "node": "Router to Output Channels",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Router to Output Channels": {
+      "main": [
+        [
+          {
+            "node": "CRM Integration",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Google Sheets Log",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Feedback Loop Trigger": {
+      "main": [
+        [
+          {
+            "node": "Feedback Analysis",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Feedback Analysis": {
+      "main": [
+        [
+          {
+            "node": "Update Configuration",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Webhook to Restart": {
+      "main": [
+        [
+          {
+            "node": "Set Market Config",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1",
+    "availableInMCP": false
+  },
+  "versionId": "dfc1cff1-71af-46b7-a6ac-d940b740c969",
+  "meta": {
+    "instanceId": "d4222667f8f877a11756bd0d1e45ee0e878faf1c6b91b14e231ffa20a71748c7"
+  },
+  "id": "ZRN7th9OlByMgxsaENEsN",
+  "tags": []
+}
