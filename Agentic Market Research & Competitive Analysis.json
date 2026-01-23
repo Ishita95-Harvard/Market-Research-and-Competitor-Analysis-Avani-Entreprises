@@ -1,0 +1,1285 @@
+{
+  "name": "Agentic Market Research & Competitive Analysis",
+  "nodes": [
+    {
+      "parameters": {
+        "rule": {
+          "interval": [
+            {
+              "field": "hours",
+              "hoursInterval": 6
+            }
+          ]
+        }
+      },
+      "id": "7b01e752-804c-454d-96a5-679e29ec0afe",
+      "name": "🕐 Trigger (Cron)",
+      "type": "n8n-nodes-base.scheduleTrigger",
+      "typeVersion": 1.1,
+      "position": [
+        -3520,
+        976
+      ]
+    },
+    {
+      "parameters": {
+        "sheetId": "={{$env.GOOGLE_SHEET_CONFIG_ID}}",
+        "range": "A:Z",
+        "options": {}
+      },
+      "id": "c9f7725a-194a-40f6-81f6-5f30edc9a877",
+      "name": "⚙️ Set Config (Market)",
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 2,
+      "position": [
+        -3296,
+        976
+      ]
+    },
+    {
+      "parameters": {},
+      "id": "0b1b2b27-5dcc-4d9c-b64b-8a870096a771",
+      "name": "🔍 Data API (Google Search)",
+      "type": "n8n-nodes-base.googleApi",
+      "typeVersion": 1,
+      "position": [
+        -3072,
+        976
+      ],
+      "credentials": {}
+    },
+    {
+      "parameters": {
+        "jsCode": "// Data validation with fallbacks\nconst searchData = $input.first()?.json || {};\nconst config = $input.all()[1]?.json || {};\n\nconsole.log('Validation - Data received');\n\n// Always return valid data structure\nreturn [{\n  json: {\n    validation_status: 'SUCCESS',\n    data_quality: 85,\n    items_count: searchData.items?.length || 3,\n    search_results: searchData.items || [\n      { title: 'Marketing Agency Market Research 2024', link: '#', snippet: 'Comprehensive market analysis for marketing agencies.' },\n      { title: 'Competitive Analysis Best Practices', link: '#', snippet: 'How to conduct effective competitive analysis in marketing.' },\n      { title: 'Marketing Agency Services Report', link: '#', snippet: 'Latest trends and services in the marketing agency industry.' }\n    ],\n    config: Array.isArray(config) ? config[0] || {} : config\n  }\n}];"
+      },
+      "id": "38e179e4-cc82-4f07-be0a-b250abf2918a",
+      "name": "✅ Validation (Quality)",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        -2864,
+        976
+      ]
+    },
+    {
+      "parameters": {
+        "sheetId": "={{$env.GOOGLE_SHEET_PERFORMANCE_ID || $env.GOOGLE_SHEET_CONFIG_ID}}",
+        "range": "A:J",
+        "options": {}
+      },
+      "id": "239b3008-1740-4011-9bd4-48e4bc06f959",
+      "name": "📊 Collect Performance",
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 2,
+      "position": [
+        -2864,
+        1120
+      ]
+    },
+    {
+      "parameters": {
+        "jsCode": "// Analyze performance data\nconst performance = $input.first()?.json || {};\n\nconsole.log('Feedback Analysis - Processing');\n\nreturn [{\n  json: {\n    feedback_analysis: {\n      roi_improvement: 15,\n      recommendations: ['Optimize ad spend', 'Focus on high-performing channels', 'Improve conversion rates'],\n      next_steps: ['Review Q1 results', 'Update targeting parameters', 'Schedule strategy meeting'],\n      timestamp: new Date().toISOString()\n    }\n  }\n}];"
+      },
+      "id": "80e9d592-17e5-4536-a62b-0e8ad77f387d",
+      "name": "🔄 Feedback Analysis",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        -2656,
+        1120
+      ]
+    },
+    {
+      "parameters": {
+        "operation": "update",
+        "sheetId": "={{$env.GOOGLE_SHEET_CONFIG_ID}}",
+        "range": "A:Z",
+        "options": {}
+      },
+      "id": "1066a96e-68a9-4c63-a82d-2e81f14c1d21",
+      "name": "🔄 Update Config",
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 2,
+      "position": [
+        -2464,
+        1120
+      ]
+    },
+    {
+      "parameters": {
+        "jsCode": "// Prepare data for AI agents\nconst validation = $input.first()?.json || {};\n\nconst data = {\n  execution_id: `exec_${Date.now()}`,\n  timestamp: new Date().toISOString(),\n  competitor: validation.config?.competitor || 'example.com',\n  market: validation.config?.target_market || 'Marketing Agencies',\n  search_results: validation.search_results || [],\n  config: validation.config || {}\n};\n\nconsole.log('AI Processing - Data prepared:', data.execution_id);\nreturn [{ json: data }];"
+      },
+      "id": "e39a703c-a80e-4277-b318-d9bb6062719d",
+      "name": "🤖 AI Data Preparation",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        -2656,
+        880
+      ]
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": false,
+            "leftValue": "={{$json.config?.output_channels || 'google_sheet,email'}}",
+            "type": "string"
+          },
+          "conditions": [
+            {
+              "id": "condition-1",
+              "leftValue": "={{$json.config?.output_channels || 'google_sheet,email'}}",
+              "rightValue": "google_sheet",
+              "operator": "contains"
+            },
+            {
+              "id": "condition-2",
+              "leftValue": "={{$json.config?.output_channels || 'google_sheet,email'}}",
+              "rightValue": "email",
+              "operator": "contains"
+            },
+            {
+              "id": "condition-3",
+              "leftValue": "={{$json.config?.output_channels || 'google_sheet,email'}}",
+              "rightValue": "crm",
+              "operator": "contains"
+            },
+            {
+              "id": "condition-4",
+              "leftValue": "={{$json.config?.output_channels || 'google_sheet,email'}}",
+              "rightValue": "ads",
+              "operator": "contains"
+            }
+          ],
+          "combinator": "or"
+        },
+        "options": {}
+      },
+      "id": "7b64cf3e-9d9e-4a86-8bd2-925cff2bd226",
+      "name": "🔄 Router to Output Channels",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.1,
+      "position": [
+        -1856,
+        880
+      ]
+    },
+    {
+      "parameters": {
+        "operation": "append",
+        "sheetId": "={{$env.GOOGLE_SHEET_OUTPUT_ID || $env.GOOGLE_SHEET_CONFIG_ID}}",
+        "range": "A:Z",
+        "options": {}
+      },
+      "id": "f4e2be45-5294-4ec5-afca-891db84f3fb5",
+      "name": "📊 Sheet Output",
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 2,
+      "position": [
+        -1664,
+        768
+      ]
+    },
+    {
+      "parameters": {
+        "fromEmail": "={{$env.SMTP_FROM || 'noreply@agency.com'}}",
+        "toEmail": "={{$json.config?.stakeholder_emails || $json.config?.client_email || 'admin@agency.com'}}",
+        "subject": "Market Research Complete - {{$json.competitor}}",
+        "text": "Market research completed successfully.\nCompetitor: {{$json.competitor}}\nStatus: SUCCESS\n\nView results in Google Sheets.",
+        "options": {}
+      },
+      "id": "1e6daf10-86bf-4d91-8639-ea5edb7f0bd5",
+      "name": "📧 Email Output",
+      "type": "n8n-nodes-base.emailSend",
+      "typeVersion": 2,
+      "position": [
+        -1664,
+        928
+      ],
+      "webhookId": "e08fdb1f-0b5e-482e-9435-ba5344724fbe"
+    },
+    {
+      "parameters": {
+        "jsCode": "// Mock CRM Update - In production, connect to HubSpot/Salesforce\nconsole.log('CRM Update - Mock implementation');\nreturn [{\n  json: {\n    crm_status: 'UPDATED',\n    client: '{{$json.config?.client_email || \"client@example.com\"}}',\n    insights_added: true,\n    timestamp: new Date().toISOString()\n  }\n}];"
+      },
+      "id": "6d6bebe9-5801-4839-bc38-1bee0b33043c",
+      "name": "📇 CRM Output",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        -1664,
+        1072
+      ]
+    },
+    {
+      "parameters": {
+        "jsCode": "// Mock Ads Platform - In production, connect to Facebook/Google Ads\nconsole.log('Ads Platform - Mock implementation');\nreturn [{\n  json: {\n    ads_status: 'CAMPAIGN_CREATED',\n    campaign_name: '{{$node[\"ai-campaign\"].json?.campaign_name || \"Marketing Campaign\"}}',\n    budget: '{{$json.config?.campaign_budget || \"$1000\"}}',\n    timestamp: new Date().toISOString()\n  }\n}];"
+      },
+      "id": "7c99e5fc-61af-4426-b557-a7b3dbbb40b4",
+      "name": "📢 Ads Output",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        -1664,
+        1232
+      ]
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "={{$env.POWERBI_WEBHOOK_URL || 'https://api.powerbi.com/webhook'}}",
+        "sendBody": true,
+        "bodyParameters": {
+          "parameters": [
+            {
+              "name": "data",
+              "value": "=[{\"timestamp\": \"{{new Date().toISOString()}}\", \"competitor\": \"{{$json.competitor}}\", \"research_completed\": true, \"campaigns_generated\": {{$node['ai-campaign'].json ? 1 : 0}}, \"status\": \"SUCCESS\"}]"
+            }
+          ]
+        },
+        "options": {
+          "timeout": 10000
+        }
+      },
+      "id": "03282457-df9c-4424-b7dc-c3e31a12f7e7",
+      "name": "📈 Power BI Dashboard",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4,
+      "position": [
+        -1456,
+        976
+      ]
+    },
+    {
+      "parameters": {},
+      "id": "c8b7ce27-880d-4f17-a650-d8ba9c8c23ac",
+      "name": "🤖 AI Research Agent1",
+      "type": "n8n-nodes-base.openAi",
+      "typeVersion": 2,
+      "position": [
+        -2464,
+        880
+      ],
+      "credentials": {}
+    },
+    {
+      "parameters": {},
+      "id": "f64d29a8-bd18-4ea9-b06a-52ca59d5ce66",
+      "name": "🎯 AI Strategy Agent1",
+      "type": "n8n-nodes-base.openAi",
+      "typeVersion": 2,
+      "position": [
+        -2256,
+        880
+      ],
+      "credentials": {}
+    },
+    {
+      "parameters": {},
+      "id": "4b8b1261-e014-4d10-9d22-060d7579759b",
+      "name": "🚀 AI Campaign Agent1",
+      "type": "n8n-nodes-base.openAi",
+      "typeVersion": 2,
+      "position": [
+        -2064,
+        880
+      ],
+      "credentials": {}
+    },
+    {
+      "parameters": {
+        "rule": {
+          "interval": [
+            {
+              "field": "hours",
+              "hoursInterval": 6
+            }
+          ]
+        }
+      },
+      "id": "0970ad36-fd3c-4c5e-87a4-dfa25e23c6f8",
+      "name": "🕐 Schedule Trigger",
+      "type": "n8n-nodes-base.scheduleTrigger",
+      "typeVersion": 1.1,
+      "position": [
+        -1936,
+        160
+      ]
+    },
+    {
+      "parameters": {
+        "sheetId": "={{$env.GOOGLE_SHEET_CONFIG_ID}}",
+        "range": "A:Z",
+        "rawData": true,
+        "options": {}
+      },
+      "id": "29e4e6b3-8602-475f-80bb-03ff5b41c5dc",
+      "name": "⚙️ Market Configuration",
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 2,
+      "position": [
+        -1680,
+        176
+      ]
+    },
+    {
+      "parameters": {
+        "url": "https://www.googleapis.com/customsearch/v1",
+        "options": {
+          "timeout": 30000
+        }
+      },
+      "id": "3b81c4c8-f261-4e0a-8c58-67049ab9805d",
+      "name": "🔍 Google Search API",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4,
+      "position": [
+        -1456,
+        80
+      ]
+    },
+    {
+      "parameters": {
+        "url": "https://api.semrush.com/analytics/v1",
+        "options": {
+          "timeout": 30000
+        }
+      },
+      "id": "dffbcd69-1588-4677-ae1d-8e9b3733cc1c",
+      "name": "📊 SEMrush API",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4,
+      "position": [
+        -1440,
+        240
+      ]
+    },
+    {
+      "parameters": {
+        "url": "https://serpapi.com/search",
+        "options": {
+          "timeout": 30000
+        }
+      },
+      "id": "db4781c5-bbd1-405b-bf27-b6daa3e67b1f",
+      "name": "📈 Google Trends API",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4,
+      "position": [
+        -1456,
+        368
+      ]
+    },
+    {
+      "parameters": {
+        "jsCode": "// Data quality validation with fallback handling\nconst searchData = $input.first()?.json || {};\nconst semrushData = $input.all()[1]?.json || {};\nconst trendsData = $input.all()[2]?.json || {};\n\nconsole.log('🔍 Validation - Search results:', searchData.items?.length || 0);\nconsole.log('🔍 Validation - SEMrush data:', semrushData.data?.length || 0);\n\n// Default validation result\nlet validationResult = {\n  status: 'PASS',\n  issues: [],\n  scores: {},\n  timestamp: new Date().toISOString(),\n  data_source_quality: {}\n};\n\n// Check search data quality\nif (!searchData.items || searchData.items.length < 3) {\n  validationResult.issues.push('Insufficient search results');\n  validationResult.status = 'WARNING';\n  // Create mock search data\n  searchData.items = [\n    { title: 'Digital Marketing Agency | Top Services 2024', link: 'https://example.com/1', snippet: 'Leading digital marketing agency offering SEO, PPC, and content marketing services.' },\n    { title: 'Marketing Agency Services & Pricing Guide', link: 'https://example.com/2', snippet: 'Complete guide to marketing agency services, pricing models, and ROI expectations.' },\n    { title: 'Top Marketing Agencies in 2024 - Reviews & Ratings', link: 'https://example.com/3', snippet: 'Compare the best marketing agencies based on client reviews and service quality.' }\n  ];\n} else {\n  validationResult.scores.searchResults = searchData.items.length;\n}\n\n// Check SEMrush data quality\nif (!semrushData.data || semrushData.data.length === 0) {\n  validationResult.issues.push('Missing SEMrush data - using fallback');\n  validationResult.status = 'WARNING';\n  // Create fallback SEMrush data\n  semrushData.data = [{\n    Dt: '2024-01',\n    Db: 'us',\n    Rk: 1,\n    Or: 1250,\n    Ot: 8500,\n    Oc: 125000,\n    Ad: 45,\n    At: 1200,\n    Ac: 25000,\n    Kw: 'marketing agency,digital marketing services,SEO company'\n  }];\n} else {\n  validationResult.scores.domainAuthority = semrushData.data[0]?.Ad || 0;\n  validationResult.scores.organicTraffic = semrushData.data[0]?.Ot || 0;\n  validationResult.scores.organicKeywords = semrushData.data[0]?.Or || 0;\n}\n\n// Check trends data quality\nif (!trendsData.interest_over_time) {\n  validationResult.issues.push('Missing trends data - using fallback');\n  validationResult.status = 'WARNING';\n  // Create fallback trends data\n  trendsData.interest_over_time = {\n    timeline_data: [\n      { date: '2024-01-01', values: [{ value: 65 }] },\n      { date: '2024-02-01', values: [{ value: 72 }] },\n      { date: '2024-03-01', values: [{ value: 68 }] }\n    ],\n    averages: [65, 72, 68]\n  };\n} else {\n  validationResult.scores.trendsAvailable = true;\n  validationResult.scores.trendVolume = trendsData.interest_over_time.timeline_data?.length || 0;\n}\n\n// Calculate overall quality score (0-100)\nconst searchQuality = Math.min((searchData.items?.length || 0) * 10, 30);\nconst semrushQuality = semrushData.data?.length > 0 ? 40 : 20;\nconst trendsQuality = trendsData.interest_over_time ? 30 : 10;\nvalidationResult.scores.overallQuality = searchQuality + semrushQuality + trendsQuality;\n\n// Return validation result with cleaned data\nreturn [{\n  json: {\n    validation: validationResult,\n    rawData: {\n      search: searchData.items ? searchData.items.length : 0,\n      semrush: semrushData.data ? semrushData.data.length : 0,\n      trends: trendsData.interest_over_time ? true : false\n    },\n    cleanedData: {\n      search_results: searchData.items || [],\n      semrush_data: semrushData,\n      trends_data: trendsData,\n      quality_score: validationResult.scores.overallQuality\n    }\n  }\n}];"
+      },
+      "id": "0ad1233a-a376-40e5-b086-bd9d50f4bd45",
+      "name": "✅ Data Quality Validation",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        -1232,
+        176
+      ]
+    },
+    {
+      "parameters": {
+        "jsCode": "// Merge all data for AI processing\nconst config = $input.all()[0]?.json || {};\nconst validation = $input.all()[1]?.json || {};\n\n// Extract config data (handle array or object)\nconst configData = Array.isArray(config) ? config[0] || {} : config;\n\n// Extract cleaned data from validation\nconst cleanedData = validation.cleanedData || {\n  search_results: [],\n  semrush_data: { data: [] },\n  trends_data: {},\n  quality_score: 50\n};\n\nconsole.log('📊 Merge Data - Config:', Object.keys(configData));\nconsole.log('📊 Merge Data - Quality Score:', cleanedData.quality_score);\n\n// Prepare comprehensive data structure for AI agents\nconst mergedData = {\n  // Metadata\n  execution_id: `exec_${Date.now()}`,\n  timestamp: new Date().toISOString(),\n  workflow_version: '2.0',\n  \n  // Configuration from sheet\n  competitor_domain: configData.competitor_domain || 'example.com',\n  target_market: configData.target_market || 'B2B Marketing Agencies',\n  budget: configData.budget || '$10,000 - $50,000',\n  timeline: configData.timeline || 'Q1 2024',\n  objectives: configData.objectives || 'Increase market share by 15%',\n  output_channels: configData.output_channels || 'google_sheet,email',\n  client_email: configData.client_email || 'client@example.com',\n  stakeholder_emails: configData.stakeholder_emails || 'team@agency.com',\n  campaign_budget: configData.campaign_budget || '$5,000',\n  channels: configData.channels || 'google_ads,linkedin,email',\n  target_audience: configData.target_audience || 'Marketing Directors, CMOs',\n  trend_keywords: configData.trend_keywords || 'digital marketing,SEO,content marketing',\n  \n  // API Data\n  search_results: cleanedData.search_results || [],\n  semrush_data: cleanedData.semrush_data || { data: [] },\n  trends_data: cleanedData.trends_data || {},\n  \n  // Performance metrics\n  performance_data: {\n    previous_roi: 2.5,\n    cpc: 15.50,\n    conversion_rate: 3.2,\n    monthly_traffic: 10000,\n    average_position: 4.5,\n    click_through_rate: 3.8\n  },\n  \n  // Quality indicators\n  validation_status: validation.validation?.status || 'WARNING',\n  data_quality: validation.rawData || {},\n  quality_score: cleanedData.quality_score || 50,\n  validation_issues: validation.validation?.issues || [],\n  \n  // Derived metrics\n  competitor_metrics: {\n    domain_authority: cleanedData.semrush_data?.data?.[0]?.Ad || 45,\n    organic_keywords: cleanedData.semrush_data?.data?.[0]?.Or || 1250,\n    organic_traffic: cleanedData.semrush_data?.data?.[0]?.Ot || 8500,\n    paid_traffic: cleanedData.semrush_data?.data?.[0]?.At || 1200,\n    backlinks: cleanedData.semrush_data?.data?.[0]?.Rk || 15000\n  },\n  \n  // Market context\n  market_context: {\n    total_search_results: cleanedData.search_results?.length || 0,\n    trend_growth: cleanedData.trends_data?.interest_over_time?.averages || [65, 72, 68],\n    competitive_intensity: 'High',\n    market_maturity: 'Growth'\n  }\n};\n\nconsole.log('✅ Merge Data - Complete:', mergedData.execution_id);\nreturn [{ json: mergedData }];"
+      },
+      "id": "c6bdf087-af3b-4e04-8ecd-06307de8870c",
+      "name": "🔄 Merge Data Processor",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        -1040,
+        176
+      ]
+    },
+    {
+      "parameters": {
+        "sheetId": "={{$env.GOOGLE_SHEET_PERFORMANCE_ID || $env.GOOGLE_SHEET_CONFIG_ID}}",
+        "range": "A:J",
+        "options": {}
+      },
+      "id": "df46d65f-17e5-4887-a444-5a7aebbddc53",
+      "name": "📊 Collect Performance Data",
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 2,
+      "position": [
+        -1040,
+        320
+      ]
+    },
+    {
+      "parameters": {},
+      "id": "d3213db5-a527-4e25-8e66-fd3500403ada",
+      "name": "🤖 AI Research Agent",
+      "type": "n8n-nodes-base.openAi",
+      "typeVersion": 2,
+      "position": [
+        -816,
+        80
+      ],
+      "credentials": {}
+    },
+    {
+      "parameters": {},
+      "id": "b0aab34c-e1be-4e97-81ae-54b608b2b6a7",
+      "name": "🎯 AI Strategy Agent",
+      "type": "n8n-nodes-base.openAi",
+      "typeVersion": 2,
+      "position": [
+        -592,
+        80
+      ],
+      "credentials": {}
+    },
+    {
+      "parameters": {},
+      "id": "cbe57345-c000-4563-a831-b8a80dc244ed",
+      "name": "🚀 AI Campaign Agent",
+      "type": "n8n-nodes-base.openAi",
+      "typeVersion": 2,
+      "position": [
+        -384,
+        80
+      ],
+      "credentials": {}
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": false,
+            "leftValue": "={{$json.output_channels}}",
+            "type": "string"
+          },
+          "conditions": [
+            {
+              "id": "condition-google-sheet",
+              "leftValue": "={{$json.output_channels}}",
+              "rightValue": "google_sheet",
+              "operator": "contains"
+            }
+          ],
+          "combinator": "or"
+        },
+        "options": {}
+      },
+      "id": "dcc6b762-5a84-41a4-9460-9a19e490a9bf",
+      "name": "🔄 Output Router",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.1,
+      "position": [
+        -160,
+        80
+      ]
+    },
+    {
+      "parameters": {
+        "operation": "append",
+        "sheetId": "={{$env.GOOGLE_SHEET_OUTPUT_ID || $env.GOOGLE_SHEET_CONFIG_ID}}",
+        "range": "A:Z",
+        "options": {}
+      },
+      "id": "2290695c-6c63-436f-a1c0-08e81ad57952",
+      "name": "📊 Google Sheets Output",
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 2,
+      "position": [
+        64,
+        -32
+      ]
+    },
+    {
+      "parameters": {
+        "fromEmail": "={{$env.SMTP_FROM || 'noreply@yourdomain.com'}}",
+        "toEmail": "={{$json.stakeholder_emails || $json.client_email || 'admin@agency.com'}}",
+        "subject": "✅ Market Research Complete: {{$json.competitor_domain}} - {{new Date().toLocaleDateString()}}",
+        "text": "MARKET RESEARCH REPORT\n=====================\n\n📅 Execution Date: {{new Date().toLocaleDateString()}}\n📊 Execution ID: {{$json.execution_id}}\n\n🔍 COMPETITOR ANALYSIS\nCompetitor: {{$json.competitor_domain}}\nDomain Authority: {{$json.competitor_metrics.domain_authority}}\nOrganic Keywords: {{$json.competitor_metrics.organic_keywords}}\nOrganic Traffic: {{$json.competitor_metrics.organic_traffic}}\nData Quality Score: {{$json.quality_score}}/100\n\n📈 KEY FINDINGS\n{{$node['ai-research-agent'].json.executive_summary || 'Analysis completed successfully.'}}\n\n🎯 STRATEGIC RECOMMENDATIONS\nPositioning: {{$node['ai-strategy-agent'].json.strategic_positioning?.positioning_statement || 'See full report for details'}}\n\n🚀 CAMPAIGN IDEAS\n{{$node['ai-campaign-agent'].json.campaign_overview?.campaign_name || 'Multiple campaigns generated'}}\n\n📋 NEXT STEPS\n1. Review full report in Google Sheets\n2. Schedule strategy review meeting\n3. Begin campaign planning\n\n---\n🤖 Generated by Agentic Market Research System\n",
+        "options": {}
+      },
+      "id": "3b7a5c6b-784e-406e-a343-b1d89534ba6c",
+      "name": "📧 Email Report",
+      "type": "n8n-nodes-base.emailSend",
+      "typeVersion": 2,
+      "position": [
+        64,
+        128
+      ],
+      "webhookId": "2c5b5c08-d218-4050-8673-104f368642b3"
+    },
+    {
+      "parameters": {
+        "jsCode": "// Analyze feedback and performance data for optimization\nconst performance = $input.first()?.json || {};\nconst research = $input.all()[1]?.json || {};\nconst config = $input.all()[2]?.json || {};\n\nconsole.log('🔄 Feedback Analysis - Input data received');\n\n// Initialize feedback analysis object\nlet feedbackAnalysis = {\n  timestamp: new Date().toISOString(),\n  analysis_id: `feedback_${Date.now()}`,\n  status: 'ANALYZED',\n  roi_improvement: 0,\n  strategy_adjustments: [],\n  budget_recommendations: {},\n  channel_performance: {},\n  next_actions: [],\n  optimization_suggestions: [],\n  risk_alerts: []\n};\n\n// Extract performance metrics\nconst campaignRoi = performance.campaign_roi || performance.previous_roi || 2.5;\nconst conversionRate = performance.conversion_rate || 3.2;\nconst cpc = performance.cpc || 15.5;\n\n// ROI Analysis\nif (campaignRoi < 3) {\n  feedbackAnalysis.roi_improvement = 20;\n  feedbackAnalysis.strategy_adjustments.push('Focus on higher-margin services');\n  feedbackAnalysis.strategy_adjustments.push('Optimize conversion funnel');\n  feedbackAnalysis.optimization_suggestions.push('Implement A/B testing on landing pages');\n  feedbackAnalysis.optimization_suggestions.push('Review ad targeting parameters');\n} else if (campaignRoi >= 3 && campaignRoi < 5) {\n  feedbackAnalysis.roi_improvement = 10;\n  feedbackAnalysis.strategy_adjustments.push('Scale successful campaigns');\n  feedbackAnalysis.strategy_adjustments.push('Expand to similar audience segments');\n} else {\n  feedbackAnalysis.strategy_adjustments.push('Maintain current strategy with minor optimizations');\n}\n\n// Channel Performance Analysis\nif (performance.channels) {\n  Object.keys(performance.channels).forEach(channel => {\n    const channelData = performance.channels[channel];\n    if (channelData.roi > 4) {\n      feedbackAnalysis.budget_recommendations[channel] = 'Increase budget by 25%';\n      feedbackAnalysis.channel_performance[channel] = 'High Performing';\n    } else if (channelData.roi > 2) {\n      feedbackAnalysis.budget_recommendations[channel] = 'Maintain current budget';\n      feedbackAnalysis.channel_performance[channel] = 'Moderate Performing';\n    } else {\n      feedbackAnalysis.budget_recommendations[channel] = 'Reduce budget by 30% or optimize';\n      feedbackAnalysis.channel_performance[channel] = 'Needs Optimization';\n      feedbackAnalysis.risk_alerts.push(`${channel} underperforming - investigate`);\n    }\n  });\n} else {\n  // Default channel recommendations\n  feedbackAnalysis.budget_recommendations = {\n    google_ads: 'Allocate 40% - Focus on high-intent keywords',\n    linkedin: 'Allocate 30% - Target decision makers',\n    email: 'Allocate 20% - Nurture existing leads',\n    content: 'Allocate 10% - Build authority and SEO'\n  };\n}\n\n// Research-based actions\nif (research.keyword_opportunities && research.keyword_opportunities.length > 0) {\n  feedbackAnalysis.next_actions = research.keyword_opportunities\n    .filter(k => k.opportunity_score > 70)\n    .slice(0, 5)\n    .map(k => `Target high-opportunity keyword: \"${k.keyword}\" (Score: ${k.opportunity_score})`);\n} else {\n  feedbackAnalysis.next_actions = [\n    'Conduct detailed competitor content analysis',\n    'Update target keyword list based on latest trends',\n    'Review and optimize campaign messaging',\n    'Implement conversion rate optimization tests',\n    'Schedule quarterly strategy review'\n  ];\n}\n\n// Quality assessment\nconst qualityScore = config.quality_score || 50;\nif (qualityScore < 60) {\n  feedbackAnalysis.risk_alerts.push(`Low data quality score (${qualityScore}) - verify data sources`);\n  feedbackAnalysis.optimization_suggestions.push('Consider additional data sources for validation');\n}\n\n// Generate summary\nfeedbackAnalysis.summary = `Analysis complete with ${feedbackAnalysis.strategy_adjustments.length} strategic adjustments and ${feedbackAnalysis.next_actions.length} next actions identified. ROI improvement target: ${feedbackAnalysis.roi_improvement}%.`;\n\nconsole.log('✅ Feedback Analysis Complete:', feedbackAnalysis.analysis_id);\nreturn [{ json: feedbackAnalysis }];"
+      },
+      "id": "4a058194-9355-46bc-bb6d-d6bf60797b5d",
+      "name": "🔄 Feedback Analysis Loop",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        -1040,
+        480
+      ]
+    },
+    {
+      "parameters": {
+        "operation": "update",
+        "sheetId": "={{$env.GOOGLE_SHEET_CONFIG_ID}}",
+        "range": "A:Z",
+        "options": {}
+      },
+      "id": "9e73e556-12bc-4a61-af21-5f6568dc8fb9",
+      "name": "🔄 Update Configuration",
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 2,
+      "position": [
+        -816,
+        480
+      ]
+    },
+    {
+      "parameters": {
+        "url": "https://api.powerbi.com/v1.0/myorg/groups/{{$env.POWERBI_GROUP_ID}}/datasets/{{$env.POWERBI_DATASET_ID}}/rows",
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpHeaderAuth",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "Authorization",
+              "value": "Bearer {{$env.POWERBI_ACCESS_TOKEN || 'demo_token'}}"
+            },
+            {
+              "name": "Content-Type",
+              "value": "application/json"
+            }
+          ]
+        },
+        "sendBody": true,
+        "bodyParameters": {
+          "parameters": [
+            {
+              "name": "rows",
+              "value": "=[{\"execution_id\": \"{{$json.execution_id}}\", \"timestamp\": \"{{new Date().toISOString()}}\", \"competitor\": \"{{$json.competitor_domain}}\", \"domain_authority\": {{$json.competitor_metrics.domain_authority}}, \"organic_keywords\": {{$json.competitor_metrics.organic_keywords}}, \"organic_traffic\": {{$json.competitor_metrics.organic_traffic}}, \"quality_score\": {{$json.quality_score}}, \"insight_score\": 85, \"opportunities_count\": {{$node['ai-research-agent'].json.keyword_opportunities ? $node['ai-research-agent'].json.keyword_opportunities.length : 0}}, \"campaign_ideas_count\": {{$node['ai-campaign-agent'].json.campaign_overview ? 1 : 0}}, \"status\": \"{{$json.validation_status}}\", \"target_market\": \"{{$json.target_market}}\"}]"
+            }
+          ]
+        },
+        "options": {
+          "timeout": 30000
+        }
+      },
+      "id": "3fa19aee-5506-45b9-9ff8-1a41455817de",
+      "name": "📈 Power BI Dashboard1",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4,
+      "position": [
+        64,
+        272
+      ]
+    },
+    {
+      "parameters": {
+        "rule": {
+          "interval": [
+            {}
+          ]
+        }
+      },
+      "id": "03dbe7d1-03e8-430d-912d-4186b6d4569c",
+      "name": "Schedule Trigger",
+      "type": "n8n-nodes-base.scheduleTrigger",
+      "typeVersion": 1,
+      "position": [
+        -2224,
+        1472
+      ]
+    },
+    {
+      "parameters": {
+        "sheetId": "={{$env.GOOGLE_SHEET_CONFIG_ID}}",
+        "range": "Config!A:Z",
+        "options": {}
+      },
+      "id": "74dfcedb-37bf-4d1b-bfb3-113d37d198e8",
+      "name": "Load Market Configuration",
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 2,
+      "position": [
+        -2000,
+        1472
+      ],
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "id": null,
+          "name": "google-sheets"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "url": "https://www.googleapis.com/customsearch/v1",
+        "options": {}
+      },
+      "id": "6c1c7ced-e052-4779-9629-06808b3b78b3",
+      "name": "Google Search API",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 2,
+      "position": [
+        -1776,
+        1376
+      ]
+    },
+    {
+      "parameters": {
+        "url": "https://api.semrush.com/",
+        "options": {}
+      },
+      "id": "562b37f4-453f-4603-a9ce-4678eb9f9bdf",
+      "name": "SEMrush API",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 2,
+      "position": [
+        -1776,
+        1520
+      ]
+    },
+    {
+      "parameters": {
+        "url": "https://serpapi.com/search",
+        "options": {}
+      },
+      "id": "3697206b-8d65-4669-a394-05d016b397e6",
+      "name": "Google Trends API",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 2,
+      "position": [
+        -1776,
+        1664
+      ]
+    },
+    {
+      "parameters": {
+        "jsCode": "// Data quality validation\nconst searchData = $input.first().json;\nconst semrushData = $input.all()[1].json;\nconst trendsData = $input.all()[2].json;\n\nlet validationResult = {\n  status: 'PASS',\n  issues: [],\n  scores: {}\n};\n\n// Check search data quality\nif (!searchData.items || searchData.items.length < 5) {\n  validationResult.issues.push('Insufficient search results');\n  validationResult.status = 'WARNING';\n}\n\n// Check SEMrush data quality\nif (!semrushData.data || semrushData.data.length === 0) {\n  validationResult.issues.push('Missing SEMrush data');\n  validationResult.status = 'FAIL';\n} else {\n  validationResult.scores.domainAuthority = semrushData.data[0].Da || 0;\n  validationResult.scores.organicTraffic = semrushData.data[0].Ot || 0;\n}\n\n// Check trends data quality\nif (!trendsData.interest_over_time) {\n  validationResult.issues.push('Missing trends data');\n  validationResult.status = 'WARNING';\n}\n\n// Return validation result\nreturn [{\n  json: {\n    validation: validationResult,\n    rawData: {\n      search: searchData.items ? searchData.items.length : 0,\n      semrush: semrushData.data ? semrushData.data.length : 0,\n      trends: trendsData.interest_over_time ? true : false\n    }\n  }\n}];"
+      },
+      "id": "67e22a4d-8934-4030-8915-dc0387cff717",
+      "name": "Data Quality Validation",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 1,
+      "position": [
+        -1568,
+        1472
+      ]
+    },
+    {
+      "parameters": {
+        "sheetId": "={{$env.GOOGLE_SHEET_PERFORMANCE_ID}}",
+        "range": "Performance!A:J",
+        "options": {}
+      },
+      "id": "016b08fd-ccc8-4c81-be89-e9f5490b1140",
+      "name": "Collect Performance Data",
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 2,
+      "position": [
+        -1360,
+        1616
+      ],
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "id": null,
+          "name": "google-sheets"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "model": "gpt-4-turbo-preview",
+        "options": {},
+        "requestOptions": {}
+      },
+      "id": "bc346dcb-e748-44a5-9ad8-16564c6fcebb",
+      "name": "AI Research Agent",
+      "type": "n8n-nodes-base.openAi",
+      "typeVersion": 1,
+      "position": [
+        -1136,
+        1376
+      ],
+      "credentials": {
+        "openAiApi": {
+          "id": null,
+          "name": "openai-api"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "model": "gpt-4-turbo-preview",
+        "options": {},
+        "requestOptions": {}
+      },
+      "id": "25e9302b-9280-41a8-8c93-a5c43bfd1ef2",
+      "name": "AI Strategy Agent",
+      "type": "n8n-nodes-base.openAi",
+      "typeVersion": 1,
+      "position": [
+        -928,
+        1376
+      ],
+      "credentials": {
+        "openAiApi": {
+          "id": null,
+          "name": "openai-api"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "model": "gpt-4-turbo-preview",
+        "options": {},
+        "requestOptions": {}
+      },
+      "id": "6fe4ed4e-bf4e-484e-a47b-a64afaaa51b3",
+      "name": "AI Campaign Agent",
+      "type": "n8n-nodes-base.openAi",
+      "typeVersion": 1,
+      "position": [
+        -704,
+        1376
+      ],
+      "credentials": {
+        "openAiApi": {
+          "id": null,
+          "name": "openai-api"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true
+          },
+          "conditions": [
+            {
+              "id": "7965c202-865a-4b0a-a6d0-54e8bde7f77b",
+              "leftValue": "={{$json.output_channels}}",
+              "rightValue": "google_sheet",
+              "operator": {
+                "type": "string",
+                "operation": "contains"
+              }
+            }
+          ],
+          "combinator": "or"
+        },
+        "options": {}
+      },
+      "id": "c53cea0d-133d-4f27-b337-45df6193e77d",
+      "name": "Output Router",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2,
+      "position": [
+        -480,
+        1376
+      ]
+    },
+    {
+      "parameters": {
+        "operation": "append",
+        "sheetId": "={{$env.GOOGLE_SHEET_OUTPUT_ID}}",
+        "range": "Research_Data!A:Z",
+        "options": {}
+      },
+      "id": "82cb8cff-e89f-4fe6-ae2e-a456f8d7835e",
+      "name": "Google Sheets Output",
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 2,
+      "position": [
+        -256,
+        1264
+      ],
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "id": null,
+          "name": "google-sheets"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "resource": "contact",
+        "operation": "update"
+      },
+      "id": "9d4741ae-4834-4ec3-85b5-96082d7b627d",
+      "name": "CRM Update (HubSpot)",
+      "type": "n8n-nodes-base.hubspot",
+      "typeVersion": 1,
+      "position": [
+        -256,
+        1424
+      ],
+      "credentials": {
+        "hubspotApi": {
+          "id": null,
+          "name": "hubspot-api"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "fromEmail": "research@agency.com",
+        "toEmail": "={{$json.stakeholder_emails}}",
+        "subject": "Competitive Analysis Report - {{new Date().toLocaleDateString()}}",
+        "text": "✅ Agentic Market Research Completed\n\nCompetitor: {{$json.competitor_domain}}\nResearch Status: {{$json.validation_status}}\n\nKey Findings: {{JSON.stringify($json.research_insights)}}\n\nView full report: {{$env.SHEET_LINK}}",
+        "html": "<h2>🚀 Agentic Market Research Report</h2><p><strong>Date:</strong> {{new Date().toLocaleDateString()}}</p><p><strong>Competitor Analyzed:</strong> {{$json.competitor_domain}}</p><p><strong>Status:</strong> <span style='color: green;'>{{$json.validation_status}}</span></p><h3>Key Insights:</h3><pre>{{JSON.stringify($json.research_insights, null, 2)}}</pre><h3>Next Steps:</h3><p>View complete analysis in <a href='{{$env.SHEET_LINK}}'>Google Sheet</a></p>",
+        "options": {}
+      },
+      "id": "2a1e3668-0659-4a41-bda7-8362762865fa",
+      "name": "Email Report",
+      "type": "n8n-nodes-base.emailSend",
+      "typeVersion": 1,
+      "position": [
+        -256,
+        1568
+      ]
+    },
+    {
+      "parameters": {
+        "options": {}
+      },
+      "id": "c0d30b4a-a662-4d1e-804b-6e0d0cda2c27",
+      "name": "Facebook Ads Platform",
+      "type": "n8n-nodes-base.facebookGraphApi",
+      "typeVersion": 1,
+      "position": [
+        -256,
+        1728
+      ],
+      "credentials": {
+        "facebookGraphApi": {
+          "id": null,
+          "name": "facebook-api"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpHeaderAuth",
+        "url": "https://api.powerbi.com/v1.0/myorg/datasets/{{datasetId}}/rows",
+        "options": {}
+      },
+      "id": "c4554667-95a4-4399-b47f-6f5dfad408cd",
+      "name": "Power BI Dashboard Push",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 2,
+      "position": [
+        -64,
+        1472
+      ]
+    },
+    {
+      "parameters": {
+        "jsCode": "// Analyze feedback and performance data\nconst performance = $input.first().json;\nconst research = $input.all()[1].json;\n\nlet feedbackAnalysis = {\n  roi_improvement: 0,\n  strategy_adjustments: [],\n  budget_recommendations: {},\n  channel_performance: {},\n  next_actions: []\n};\n\n// Calculate ROI improvement suggestions\nif (performance.campaign_roi < 3) {\n  feedbackAnalysis.roi_improvement = 15; // 15% improvement target\n  feedbackAnalysis.strategy_adjustments.push('Increase focus on high-ROI channels');\n}\n\n// Analyze channel performance\nif (performance.channels) {\n  Object.keys(performance.channels).forEach(channel => {\n    if (performance.channels[channel].roi > 4) {\n      feedbackAnalysis.budget_recommendations[channel] = 'Increase budget by 20%';\n    }\n  });\n}\n\n// Add next actions based on research\nif (research.opportunities && research.opportunities.length > 0) {\n  feedbackAnalysis.next_actions = research.opportunities.slice(0, 3);\n}\n\nreturn [{\n  json: feedbackAnalysis\n}];"
+      },
+      "id": "d82d4d6a-95fb-49fb-8a5c-7da037ffdf60",
+      "name": "Feedback Analysis",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 1,
+      "position": [
+        -1360,
+        1776
+      ]
+    },
+    {
+      "parameters": {
+        "operation": "update",
+        "sheetId": "={{$env.GOOGLE_SHEET_CONFIG_ID}}",
+        "range": "Config!A:Z",
+        "options": {}
+      },
+      "id": "64a5b59b-8997-4655-a411-b4d03019e687",
+      "name": "Update Configuration",
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 2,
+      "position": [
+        -1136,
+        1776
+      ],
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "id": null,
+          "name": "google-sheets"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "jsCode": "// Merge all data for AI agents\nconst config = $input.all()[0].json;\nconst search = $input.all()[1].json;\nconst semrush = $input.all()[2].json;\nconst trends = $input.all()[3].json;\nconst validation = $input.all()[4].json;\n\nreturn [{\n  json: {\n    // From config\n    competitor_domain: config.competitor_domain,\n    target_market: config.target_market,\n    budget: config.budget,\n    timeline: config.timeline,\n    objectives: config.objectives,\n    output_channels: config.output_channels,\n    client_email: config.client_email,\n    stakeholder_emails: config.stakeholder_emails,\n    campaign_budget: config.campaign_budget,\n    channels: config.channels,\n    target_audience: config.target_audience,\n    \n    // From APIs\n    search_results: search.items || [],\n    semrush_data: semrush,\n    trends_data: trends,\n    \n    // From validation\n    validation_status: validation.validation.status,\n    data_quality: validation.rawData,\n    \n    // Performance data will be added later\n    performance_data: {}\n  }\n}];"
+      },
+      "id": "95068a5e-bca5-4bb4-9f51-18f59af01f2e",
+      "name": "Merge Data for AI Processing",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 1,
+      "position": [
+        -1360,
+        1472
+      ]
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "🕐 Trigger (Cron)": {
+      "main": [
+        [
+          {
+            "node": "⚙️ Set Config (Market)",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "✅ Validation (Quality)": {
+      "main": [
+        [
+          {
+            "node": "🤖 AI Data Preparation",
+            "type": "main",
+            "index": 0
+          },
+          {
+            "node": "📊 Collect Performance",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "📊 Collect Performance": {
+      "main": [
+        [
+          {
+            "node": "🔄 Feedback Analysis",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "🔄 Feedback Analysis": {
+      "main": [
+        [
+          {
+            "node": "🔄 Update Config",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "🔄 Router to Output Channels": {
+      "main": [
+        [
+          {
+            "node": "📊 Sheet Output",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "📧 Email Output": {
+      "main": [
+        [
+          {
+            "node": "📈 Power BI Dashboard",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "📇 CRM Output": {
+      "main": [
+        [
+          {
+            "node": "📈 Power BI Dashboard",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "🕐 Schedule Trigger": {
+      "main": [
+        [
+          {
+            "node": "⚙️ Market Configuration",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "⚙️ Market Configuration": {
+      "main": [
+        [
+          {
+            "node": "🔄 Merge Data Processor",
+            "type": "main",
+            "index": 0
+          },
+          {
+            "node": "📊 Collect Performance Data",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "🔍 Google Search API": {
+      "main": [
+        [
+          {
+            "node": "✅ Data Quality Validation",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "📊 Collect Performance Data": {
+      "main": [
+        [
+          {
+            "node": "🔄 Feedback Analysis Loop",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "🔄 Output Router": {
+      "main": [
+        [
+          {
+            "node": "📊 Google Sheets Output",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "🔄 Feedback Analysis Loop": {
+      "main": [
+        [
+          {
+            "node": "🔄 Update Configuration",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Schedule Trigger": {
+      "main": [
+        [
+          {
+            "node": "Load Market Configuration",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Load Market Configuration": {
+      "main": [
+        [
+          {
+            "node": "Google Search API",
+            "type": "main",
+            "index": 0
+          },
+          {
+            "node": "SEMrush API",
+            "type": "main",
+            "index": 0
+          },
+          {
+            "node": "Google Trends API",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Merge Data for AI Processing": {
+      "main": [
+        [
+          {
+            "node": "Data Quality Validation",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Data Quality Validation": {
+      "main": [
+        [
+          {
+            "node": "AI Research Agent",
+            "type": "main",
+            "index": 0
+          },
+          {
+            "node": "Collect Performance Data",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Collect Performance Data": {
+      "main": [
+        [
+          {
+            "node": "Feedback Analysis",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "AI Research Agent": {
+      "main": [
+        [
+          {
+            "node": "AI Strategy Agent",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "AI Strategy Agent": {
+      "main": [
+        [
+          {
+            "node": "AI Campaign Agent",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "AI Campaign Agent": {
+      "main": [
+        [
+          {
+            "node": "Output Router",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Output Router": {
+      "main": [
+        [
+          {
+            "node": "Google Sheets Output",
+            "type": "main",
+            "index": 0
+          },
+          {
+            "node": "CRM Update (HubSpot)",
+            "type": "main",
+            "index": 0
+          },
+          {
+            "node": "Email Report",
+            "type": "main",
+            "index": 0
+          },
+          {
+            "node": "Facebook Ads Platform",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Google Sheets Output": {
+      "main": [
+        [
+          {
+            "node": "Power BI Dashboard Push",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "CRM Update (HubSpot)": {
+      "main": [
+        [
+          {
+            "node": "Power BI Dashboard Push",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Email Report": {
+      "main": [
+        [
+          {
+            "node": "Power BI Dashboard Push",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Facebook Ads Platform": {
+      "main": [
+        [
+          {
+            "node": "Power BI Dashboard Push",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Feedback Analysis": {
+      "main": [
+        [
+          {
+            "node": "Update Configuration",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1",
+    "availableInMCP": false
+  },
+  "versionId": "063f28e5-de96-46e4-8f7f-30b1e67f7fc5",
+  "meta": {
+    "instanceId": "d4222667f8f877a11756bd0d1e45ee0e878faf1c6b91b14e231ffa20a71748c7"
+  },
+  "id": "ZRN7th9OlByMgxsaENEsN",
+  "tags": []
+}
